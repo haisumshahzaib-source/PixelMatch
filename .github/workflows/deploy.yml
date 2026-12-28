@@ -1,0 +1,59 @@
+name: PixelMatch Production Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service to deploy'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - backend
+          - frontend
+          - ai-service
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy-production:
+    name: Trigger Render & Vercel Production Deployments
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Backend to Render
+        if: ${{ github.event.inputs.service == 'all' || github.event.inputs.service == 'backend' || github.event_name == 'push' }}
+        run: |
+          if [ -n "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}" ]; then
+            echo "Triggering Render backend deployment hook..."
+            curl -fsSL -X POST "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}"
+            echo "✓ Render backend deployment triggered."
+          else
+            echo "RENDER_BACKEND_DEPLOY_HOOK secret not set. Skipping webhook trigger."
+          fi
+
+      - name: Deploy AI Microservice to Render
+        if: ${{ github.event.inputs.service == 'all' || github.event.inputs.service == 'ai-service' || github.event_name == 'push' }}
+        run: |
+          if [ -n "${{ secrets.RENDER_AI_DEPLOY_HOOK }}" ]; then
+            echo "Triggering Render AI service deployment hook..."
+            curl -fsSL -X POST "${{ secrets.RENDER_AI_DEPLOY_HOOK }}"
+            echo "✓ Render AI service deployment triggered."
+          else
+            echo "RENDER_AI_DEPLOY_HOOK secret not set. Skipping webhook trigger."
+          fi
+
+      - name: Deploy Frontend to Vercel
+        if: ${{ github.event.inputs.service == 'all' || github.event.inputs.service == 'frontend' || github.event_name == 'push' }}
+        run: |
+          if [ -n "${{ secrets.VERCEL_DEPLOY_HOOK }}" ]; then
+            echo "Triggering Vercel frontend deployment hook..."
+            curl -fsSL -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
+            echo "✓ Vercel frontend deployment triggered."
+          else
+            echo "VERCEL_DEPLOY_HOOK secret not set. Skipping webhook trigger."
+          fi

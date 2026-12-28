@@ -1,0 +1,91 @@
+services:
+  # PixelMatch Node.js REST & WebSocket API Engine
+  - type: web
+    name: pixelmatch-backend
+    env: node
+    plan: standard
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      # Several dependencies require Node 22+ (file-type, firebase-admin, google-auth-library).
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: TRUST_PROXY
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: pixelmatch-ai-service
+          property: host
+      - key: PAYMENTS_MODE
+        value: live
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: AI_SERVICE_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+  # PixelMatch AI Computer Vision Microservice (FastAPI + YOLOv8)
+  - type: web
+    name: pixelmatch-ai-service
+    env: docker
+    plan: standard
+    dockerfilePath: ai-service/Dockerfile
+    dockerContext: ai-service
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: HOST
+        value: 0.0.0.0
+      - key: AI_SERVICE_API_KEY
+        sync: false
+      - key: LOG_LEVEL
+        value: info

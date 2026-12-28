@@ -1,0 +1,185 @@
+/* ============================================================
+   PixelMatch — Global Stylesheet
+   Tailwind directives + base resets + custom utilities.
+   ============================================================ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base Resets ──────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    /* Smooth scrolling — overridden by Lenis on landing page */
+    scroll-behavior: smooth;
+    /* Prevent layout shifts from scrollbar appearing */
+    overflow-y: scroll;
+    scrollbar-width: thin;
+    scrollbar-color: #1E1E2A #0A0A0F;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #F2F2F7;
+    background-color: #0A0A0F;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent tap highlight on mobile */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+    outline: none;
+  }
+
+  input, textarea, select {
+    font-family: inherit;
+  }
+
+  img, video {
+    max-width: 100%;
+    display: block;
+  }
+
+  /* Remove default number input arrows */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track  { background: #0A0A0F; }
+  ::-webkit-scrollbar-thumb  { background: #1E1E2A; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3B7EF6; }
+}
+
+/* ─── Scrollbar Hiding Utilities ────────────────────────────── */
+header nav,
+nav,
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important; /* Firefox */
+}
+
+header nav::-webkit-scrollbar,
+nav::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ─── Component Utilities ────────────────────────────────────── */
+@layer components {
+  /* App Shell — responsive container */
+  .app-shell {
+    @apply relative mx-auto w-full min-h-screen bg-bg-base overflow-x-hidden;
+  }
+
+  /* Screen padding */
+  .screen-pad {
+    @apply px-screen-x;
+  }
+
+  /* Card base */
+  .card {
+    @apply bg-bg-surface rounded-lg border border-border-subtle shadow-card;
+  }
+
+  /* Gradient text — blue accent */
+  .gradient-text-blue {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(90deg, #F2F2F7 0%, #3B7EF6 100%);
+  }
+
+  /* Gradient text — violet accent */
+  .gradient-text-violet {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(90deg, #F2F2F7 0%, #8B5CF6 100%);
+  }
+
+  /* Input field base */
+  .input-base {
+    @apply w-full bg-bg-input rounded-md border border-border-subtle
+           text-text-primary text-body placeholder:text-text-muted
+           px-4 py-3.5 outline-none
+           focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/30
+           transition-all duration-200;
+  }
+
+  /* Primary button — blue */
+  .btn-primary-blue {
+    @apply w-full rounded-md py-4 font-semibold text-body text-white
+           flex items-center justify-center gap-2
+           transition-all duration-200 active:scale-[0.97];
+    background: linear-gradient(135deg, #3B7EF6 0%, #5B95F8 100%);
+    box-shadow: 0 4px 16px rgba(59,126,246,0.35);
+  }
+
+  /* Primary button — violet */
+  .btn-primary-violet {
+    @apply w-full rounded-md py-4 font-semibold text-body text-white
+           flex items-center justify-center gap-2
+           transition-all duration-200 active:scale-[0.97];
+    background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%);
+    box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply px-5 py-2.5 rounded-md text-body font-medium text-text-secondary
+           border border-border-subtle bg-transparent
+           transition-colors duration-200
+           hover:bg-bg-surface-2 hover:text-text-primary
+           active:scale-[0.97];
+  }
+}
+
+/* ─── Utility Additions ──────────────────────────────────────── */
+@layer utilities {
+  /* Reduce motion accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Prevent text selection on interactive elements */
+  .no-select { user-select: none; }
+
+  /* Hide scrollbar across all browsers */
+  .scrollbar-none::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none,
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Safe area insets for notch devices */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+}

@@ -1,0 +1,17 @@
+# Never ship local dependencies (they may be Windows/macOS binaries) or secrets.
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+# User uploads and local data
+public/uploads
+backups
+run-logs
+# Tests and dev-only files
+tests
+.scratch_tests
+coverage
+*.log
+Dockerfile
+.dockerignore

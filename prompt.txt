@@ -1,0 +1,242 @@
+<USER_REQUEST>
+for detail refrence you can checl thsPixelMatch-Mobile-QA-Report.html
+TASK: Fix the bugs listed in PixelMatch-Mobile-QA-Report.pdf. The QA is
+already done: do NOT write new tests or test scripts. For each bug,
+open the file and line the report names, fix it, and move on.
+
+OUT OF SCOPE (do not touch): SEC-01 demo password, B-47 public contact
+data, B-41 seed guard, B-37 multer, B-57 error leaks, B-58 rate limit,
+B-49 testimonial moderation. Signup and forgot password are already
+done.
+
+RULES: read the real file before editing, no new dependencies, never
+print .env values, one commit per numbered group, keep diffs small.
+After each group run `flutter analyze` and the existing test suites
+(`node --test`, `flutter test`) and confirm nothing that passed before
+now fails. Show the real counts. If a fix needs a decision that is
+expensive to undo, stop and ask.
+
+1. SERVER: ONE ID RULE (B-44, B-46, B-60, B-54)
+   Availability, reviews and name edits are written under the User id
+   and read under the PhotographerProfile id (or the reverse). Add a
+   helper resolvePhotographerUserId(id) that accepts either id and
+   returns the User id, and use it in availability, reviews, posts and
+   testimonials reads and writes. A lookup that finds nothing returns
+   404, not an empty 200 object. Name edits go to the User document.
+   Fix "2 Posts" vs "No posts yet" by using one source.
+2. SERVER: RATINGS (B-48)
+   averageRating and totalReviews derive from the Review collection,
+   including in the seed.
+3. SERVER: FREELANCERS (B-45, B-10)
+   Make /freelancers/search and the app agree on one response shape.
+   The invite request must carry the real freelancerId and booking id.
+   Accept the booking's event date as a query param and return only
+   freelancers available on it.
+4. SERVER: PAYMENTS (B-61)
+   Completing a booking creates one payment record with the agreed
+   price. If release routes are missing, report exactly what is
+   missing.
+5. SERVER: STABILITY (B-38, B-40)
+   Wrap printStore.controller handlers in try
+<truncated 1882 bytes>
+lease must show a message.
+12. PHONE BUILD (B-01, B-02)
+    INTERNET permission in the main AndroidManifest. API base URL from
+    String.fromEnvironment('API_BASE_URL') with defaults (web localhost,
+    Android 10.0.2.2). Add the --dart-define example to the README.
+13. SMALL UI (B-25, B-29, B-55, B-56, B-35)
+    Home location shows the user's saved city or is hidden. Home
+    categories load from /categories. The notification badge refreshes
+    after mark-all-read. Snackbar duration 4 s and cleared on
+    navigation.
+14. REACHABILITY (B-05, B-59)
+    Add a button to open the Mood Board from an accepted booking. For
+    the print store, read the routes file: the report says the app
+    calls /print-store (404) while /print-store/browse exists. Point
+    the app at the real route and make browse work. If either takes
+    over 20 minutes, stop and list it as backlog.
+
+FINISH: a list of bugs fixed (ID + file), real counts from node --test,
+flutter analyze and flutter test, git diff --stat, what was left
+undone and why. Do not mark a bug fixed unless you changed code for it.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-04T18:02:04+05:00.
+
+The user's current state is as follows:
+Active Document: d:\Projects\PixelMatch\PixelMatch-Mobile-QA-Report.html (LANGUAGE_HTML)
+Cursor is on line: 3
+Other open documents:
+- d:\Projects\PixelMatch\backend\models\Booking.js (LANGUAGE_JAVASCRIPT)
+- d:\Projects\PixelMatch\PixelMatch-Mobile-QA-Report.html (LANGUAGE_HTML)
+- d:\Projects\PixelMatch\backend\controllers\auth.controller.js (LANGUAGE_JAVASCRIPT)
+- d:\Projects\PixelMatch\backend\controllers\complaint.controller.js (LANGUAGE_JAVASCRIPT)
+- d:\Projects\PixelMatch\backend\routes\admin.routes.js (LANGUAGE_JAVASCRIPT)
+Running terminal commands:
+- npm run dev (in d:\Projects\PixelMatch\frontend, running for 5h13m50s)
+- flutter run  -d chrome --web-port 62020 (in d:\Projects\PixelMatch\mobile, running for 3h19m39s)
+- npm run dev (in d:\Projects\PixelMatch\backend, running for 59m50s)
+</ADDITIONAL_METADATA>
+
+Created At: 2026-10-04T13:16:58Z
+Completed At: 2026-10-04T13:19:24Z
+
+				The command failed with exit code: 1
+				Output:
+				grep : The term 'grep' is not recognized as the name of a cmdlet, function, script file, or operable program. Check 
+the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ grep -A 50 "TASK: Fix the bugs listed in" "C:\Users\DELL\.gemini\anti ...
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (grep:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+
+
+Created At: 2026-10-04T13:20:49Z
+Completed At: 2026-10-04T13:22:13Z
+
+				The command failed with exit code: 1
+				Output:
+				Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; f = open(r'C:\Users\DELL\.gemini\antigravity-ide\brain\7fdf9d3b-1e3d-457c-b69f-2a49ba82dfeb\.system_generated\logs\transcript.jsonl', 'r', encoding='utf-8'); [print(json.loads(line)['content']) for line in f if 'TASK: Fix the bugs' in line]
+                                                                                                                                                                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'content'
+<USER_REQUEST>
+for detail refrence you can checl thsPixelMatch-Mobile-QA-Report.html
+TASK: Fix the bugs listed in PixelMatch-Mobile-QA-Report.pdf. The QA is
+already done: do NOT write new tests or test scripts. For each bug,
+open the file and line the report names, fix it, and move on.
+
+OUT OF SCOPE (do not touch): SEC-01 demo password, B-47 public contact
+data, B-41 seed guard, B-37 multer, B-57 error leaks, B-58 rate limit,
+B-49 testimonial moderation. Signup and forgot password are already
+done.
+
+RULES: read the real file before editing, no new dependencies, never
+print .env values, one commit per numbered group, keep diffs small.
+After each group run `flutter analyze` and the existing test suites
+(`node --test`, `flutter test`) and confirm nothing that passed before
+now fails. Show the real counts. If a fix needs a decision that is
+expensive to undo, stop and ask.
+
+1. SERVER: ONE ID RULE (B-44, B-46, B-60, B-54)
+   Availability, reviews and name edits are written under the User id
+   and read under the PhotographerProfile id (or the reverse). Add a
+   helper resolvePhotographerUserId(id) that accepts either id and
+   returns the User id, and use it in availability, reviews, posts and
+   testimonials reads and writes. A lookup that finds nothing returns
+   404, not an empty 200 object. Name edits go to the 
+<truncated 798 bytes>
+ILD (B-01, B-02)
+    INTERNET permission in the main AndroidManifest. API base URL from
+    String.fromEnvironment('API_BASE_URL') with defaults (web localhost,
+    Android 10.0.2.2). Add the --dart-define example to the README.
+13. SMALL UI (B-25, B-29, B-55, B-56, B-35)
+    Home location shows the user's saved city or is hidden. Home
+    categories load from /categories. The notification badge refreshes
+    after mark-all-read. Snackbar duration 4 s and cleared on
+    navigation.
+14. REACHABILITY (B-05, B-59)
+    Add a button to open the Mood Board from an accepted booking. For
+    the print store, read the routes file: the report says the app
+    calls /print-store (404) while /print-store/browse exists. Point
+    the app at the real route and make browse work. If either takes
+    over 20 minutes, stop and list it as backlog.
+
+FINISH: a list of bugs fixed (ID + file), real counts from node --test,
+flutter analyze and flutter test, git diff --stat, what was left
+undone and why. Do not mark a bug fixed unless you changed code for it.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-04T18:02:04+05:00.
+
+The user's current state is as follows:
+Active Document: d:\Projects\PixelMatch\PixelMatch-Mobile-QA-Report.html (LANGUAGE_HTML)
+Cursor is on line: 3
+Other open documents:
+- d:\Projects\PixelMatch\backend\models\Booking.js (LANGUAGE_JAVASCRIPT)
+- d:\Projects\PixelMatch\PixelMatch-Mobile-QA-Report.html (LANGUAGE_HTML)
+- d:\Projects\PixelMatch\backend\controllers\auth.controller.js (LANGUAGE_JAVASCRIPT)
+- d:\Projects\PixelMatch\backend\controllers\complaint.controller.js (LANGUAGE_JAVASCRIPT)
+- d:\Projects\PixelMatch\backend\routes\admin.routes.js (LANGUAGE_JAVASCRIPT)
+Running terminal commands:
+- npm run dev (in d:\Projects\PixelMatch\frontend, running for 5h13m50s)
+- flutter run  -d chrome --web-port 62020 (in d:\Projects\PixelMatch\mobile, running for 3h19m39s)
+- npm run dev (in d:\Projects\PixelMatch\backend, running for 59m50s)
+</ADDITIONAL_METADATA>
+
+
+
+Created At: 2026-10-04T13:36:03Z
+Completed At: 2026-10-04T13:36:04Z
+File Path: `file:///d:/Projects/PixelMatch/prompt.txt`
+Total Lines: 75
+Total Bytes: 4193
+Showing lines 1 to 75
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: Created At: 2026-10-04T13:20:49Z
+2: Completed At: 2026-10-04T13:22:13Z
+3: 
+4: 				The command failed with exit code: 1
+5: 				Output:
+6: 				Traceback (most recent call last):
+7:   File "<string>", line 1, in <module>
+8:     import json; f = open(r'C:\Users\DELL\.gemini\antigravity-ide\brain\7fdf9d3b-1e3d-457c-b69f-2a49ba82dfeb\.system_generated\logs\transcript.jsonl', 'r', encoding='utf-8'); [print(json.loads(line)['content']) for line in f if 'TASK: Fix the bugs' in line]
+9:                                                                                                                                                                                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+10: KeyError: 'content'
+11: <USER_REQUEST>
+12: for detail refrence you can checl thsPixelMatch-Mobile-QA-Report.html
+13: TASK: Fix the bugs listed in PixelMatch-Mobile-QA-Report.pdf. The QA is
+14: already done: do NOT write new tests or test scripts. For each bug,
+15: open the file and line the report names, fix it, and move on.
+16: 
+17: OUT OF SCOPE (do not touch): SEC-01 demo password, B-47 public contact
+18: data, B-41 seed guard, B-37 multer, B-57 error leaks, B-58 rate limit,
+19: B-49 testimonial moderation. Signup and forgot password are already
+20: done.
+21: 
+22: RULES: read the real file before editing, no new dependencies, never
+23: print .env values, one commit per numbered group, keep diffs small.
+24: After each group run `flutter analyze` and the existing test suites
+25: (`node --test`, `flutter test`) and confirm nothing that passed before
+26: now fails. Show th
+<truncated 892 bytes>
+B-29, B-55, B-56, B-35)
+42:     Home location shows the user's saved city or is hidden. Home
+43:     categories load from /categories. The notification badge refreshes
+44:     after mark-all-read. Snackbar duration 4 s and cleared on
+45:     navigation.
+46: 14. REACHABILITY (B-05, B-59)
+47:     Add a button to open the Mood Board from an accepted booking. For
+48:     the print store, read the routes file: the report says the app
+49:     calls /print-store (404) while /print-store/browse exists. Point
+50:     the app at the real route and make browse work. If either takes
+51:     over 20 minutes, stop and list it as backlog.
+52: 
+53: FINISH: a list of bugs fixed (ID + file), real counts from node --test,
+54: flutter analyze and flutter test, git diff --stat, what was left
+55: undone and why. Do not mark a bug fixed unless you changed code for it.
+56: </USER_REQUEST>
+57: <ADDITIONAL_METADATA>
+58: The current local time is: 2026-10-04T18:02:04+05:00.
+59: 
+60: The user's current state is as follows:
+61: Active Document: d:\Projects\PixelMatch\PixelMatch-Mobile-QA-Report.html (LANGUAGE_HTML)
+62: Cursor is on line: 3
+63: Other open documents:
+64: - d:\Projects\PixelMatch\backend\models\Booking.js (LANGUAGE_JAVASCRIPT)
+65: - d:\Projects\PixelMatch\PixelMatch-Mobile-QA-Report.html (LANGUAGE_HTML)
+66: - d:\Projects\PixelMatch\backend\controllers\auth.controller.js (LANGUAGE_JAVASCRIPT)
+67: - d:\Projects\PixelMatch\backend\controllers\complaint.controller.js (LANGUAGE_JAVASCRIPT)
+68: - d:\Projects\PixelMatch\backend\routes\admin.routes.js (LANGUAGE_JAVASCRIPT)
+69: Running terminal commands:
+70: - npm run dev (in d:\Projects\PixelMatch\frontend, running for 5h13m50s)
+71: - flutter run  -d chrome --web-port 62020 (in d:\Projects\PixelMatch\mobile, running for 3h19m39s)
+72: - npm run dev (in d:\Projects\PixelMatch\backend, running for 59m50s)
+73: </ADDITIONAL_METADATA>
+74: 
+75: 
+The above content shows the entire, complete file contents of the requested file.
