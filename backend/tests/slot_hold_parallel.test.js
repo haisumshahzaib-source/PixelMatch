@@ -18,6 +18,12 @@ const AvailabilityCalendar = require("../models/AvailabilityCalendar");
 const bookingController = require("../controllers/booking.controller");
 const { ROLES, BOOKING_STATUS } = require("../utils/constants");
 
+function futureDateString(daysAhead) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + daysAhead);
+  return date.toISOString().slice(0, 10);
+}
+
 function mockReq({ user, body = {}, params = {}, query = {}, headers = {} }) {
   return {
     user: user || { id: new mongoose.Types.ObjectId().toString(), role: "client" },
@@ -54,10 +60,13 @@ function mockRes() {
 test("DEF-01 SlotHold Suite", async (t) => {
   let photographer;
   let clientUsers = [];
+  const targetDateStr = futureDateString(30);
+  const targetDateIso = `${targetDateStr}T00:00:00.000Z`;
+  const expiredDateStr = futureDateString(31);
 
   t.before(async () => {
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect("mongodb://127.0.0.1:27017/pixelmatch_slothold_test");
+      await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/pixelmatch_slothold_test");
     }
     await Booking.init();
     await SlotHold.init();
@@ -115,7 +124,6 @@ test("DEF-01 SlotHold Suite", async (t) => {
   });
 
   await t.test("20-parallel-request test: exactly 1 success (201), 19 conflicts (409)", async () => {
-    const targetDate = "2026-12-25T00:00:00.000Z";
     const slot = "11:00";
 
     // Launch 20 concurrent requests for the exact same slot
@@ -124,7 +132,7 @@ test("DEF-01 SlotHold Suite", async (t) => {
         user: { id: String(client._id), role: ROLES.CLIENT },
         body: {
           photographerId: String(photographer._id),
-          eventDate: targetDate,
+          eventDate: targetDateIso,
           startTime: slot,
           duration: 2,
           eventType: "Concurrent Test Shoot",
@@ -151,23 +159,21 @@ test("DEF-01 SlotHold Suite", async (t) => {
     assert.strictEqual(statusCounts.other, 0, "No unexpected status codes");
 
     // Verify exactly 1 hold exists in DB
-    const dateStr = "2026-12-25";
     const holds = await SlotHold.find({
       photographer: photographer._id,
-      date: dateStr,
+      date: targetDateStr,
       slot: slot,
     });
     assert.strictEqual(holds.length, 1, "Exactly 1 SlotHold document must exist in DB");
   });
 
   await t.test("Release hold on booking rejection", async () => {
-    const dateStr = "2026-12-25";
     const slot = "11:00";
 
     // Find the successful booking
     const hold = await SlotHold.findOne({
       photographer: photographer._id,
-      date: dateStr,
+      date: targetDateStr,
       slot: slot,
     });
     assert.ok(hold, "Hold must exist before rejection");
@@ -188,7 +194,7 @@ test("DEF-01 SlotHold Suite", async (t) => {
     // Verify hold is released
     const holdAfter = await SlotHold.findOne({
       photographer: photographer._id,
-      date: dateStr,
+      date: targetDateStr,
       slot: slot,
     });
     assert.strictEqual(holdAfter, null, "SlotHold document must be released on rejection");
@@ -198,7 +204,7 @@ test("DEF-01 SlotHold Suite", async (t) => {
       user: { id: String(clientUsers[1]._id), role: ROLES.CLIENT },
       body: {
         photographerId: String(photographer._id),
-        eventDate: "2026-12-25T00:00:00.000Z",
+        eventDate: targetDateIso,
         startTime: slot,
         duration: 2,
         eventType: "Rebooked Shoot",
@@ -211,12 +217,11 @@ test("DEF-01 SlotHold Suite", async (t) => {
   });
 
   await t.test("Release hold on booking cancellation", async () => {
-    const dateStr = "2026-12-25";
     const slot = "11:00";
 
     const hold = await SlotHold.findOne({
       photographer: photographer._id,
-      date: dateStr,
+      date: targetDateStr,
       slot: slot,
     });
     assert.ok(hold, "Hold must exist");
@@ -234,14 +239,13 @@ test("DEF-01 SlotHold Suite", async (t) => {
     // Verify hold is deleted
     const holdAfter = await SlotHold.findOne({
       photographer: photographer._id,
-      date: dateStr,
+      date: targetDateStr,
       slot: slot,
     });
     assert.strictEqual(holdAfter, null, "SlotHold document must be released on cancellation");
   });
 
   await t.test("Expiry checked at create: expired hold is purged and slot is booked", async () => {
-    const expiredDateStr = "2026-12-28";
     const expiredSlot = "15:00";
 
     // Manually insert an expired hold (expired 10 minutes ago)

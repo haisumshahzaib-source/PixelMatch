@@ -243,7 +243,7 @@ exports.signup = async (req, res) => {
         // sign-up unable to log in. User#toJSON already hides it in the response.
 
         // Auto-login after registration
-        const jwtSecret = process.env.JWT_SECRET || process.env.JWT_ACCESS_SECRET;
+        const jwtSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
         if (!jwtSecret || jwtSecret.length < 32) {
             throw new Error("Server configuration error: JWT_SECRET must be at least 32 characters long.");
         }
@@ -296,7 +296,7 @@ async function sendLoginSession(res, user) {
     user.lockUntil = null;
     user.lastLogin = new Date();
 
-    const jwtSecret = process.env.JWT_SECRET || process.env.JWT_ACCESS_SECRET;
+    const jwtSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
     if (!jwtSecret || jwtSecret.length < 32) {
         throw new Error("Server configuration error: JWT_SECRET must be at least 32 characters long.");
     }
@@ -1082,9 +1082,11 @@ exports.googleTokenLogin = async (req, res) => {
             await user.save();
         }
 
-        const payload = { id: user._id, email: user.email, role: user.role };
-        const accessToken = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || "7d" });
-        const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET, { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "30d", jwtid: crypto.randomUUID() });
+        const payload = { id: user._id, userId: user._id, email: user.email, role: user.role };
+        const accessSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+        const refreshSecret = process.env.JWT_REFRESH_SECRET || process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET;
+        const accessToken = jwt.sign(payload, accessSecret, { expiresIn: process.env.JWT_EXPIRES_IN || "7d" });
+        const refreshToken = jwt.sign(payload, refreshSecret, { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "30d", jwtid: crypto.randomUUID() });
 
         return res.status(200).json({
             success: true,
@@ -1131,7 +1133,7 @@ exports.refreshToken = async (req, res) => {
             return res.status(401).json({ success: false, message: "Refresh token has been revoked or expired." });
         }
 
-        const jwtSecret = process.env.JWT_SECRET || process.env.JWT_ACCESS_SECRET;
+        const jwtSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
         const payload = {
             id: user._id,
             userId: user._id,

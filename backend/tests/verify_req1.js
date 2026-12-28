@@ -27,6 +27,13 @@ async function runVerification() {
     process.exit(1);
   }
 
+  // The gate verifies booking transitions, not profile completeness. Make
+  // the selected photographer complete for this isolated run.
+  if (!photographer.phone) {
+    photographer.phone = "+923001234567";
+    await photographer.save();
+  }
+
   // Clean test future dates for idempotent repeatable runs
   const d20 = new Date(Date.now() + 86400000 * 20).toISOString().split("T")[0];
   const d25 = new Date(Date.now() + 86400000 * 25).toISOString().split("T")[0];
@@ -73,7 +80,10 @@ async function runVerification() {
     };
     const res = mockRes();
     await bookingController.createBooking(req, res);
-    if (res.statusCode === 400 && res.jsonPayload.message.includes("past")) {
+    if (
+      res.statusCode === 400 &&
+      /past|already passed/i.test(res.jsonPayload?.message || "")
+    ) {
       console.log("✓ B-67 PASSED: Past date creation rejected with 400");
       passed++;
     } else {

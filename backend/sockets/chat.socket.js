@@ -61,7 +61,7 @@ const chatSocket = (io) => {
       token = token.slice(7).trim();
     }
 
-    const secret = process.env.JWT_SECRET || process.env.JWT_ACCESS_SECRET;
+    const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
     if (!secret) {
       console.error(`[SOCKET SERVER AUTH] Connection ${socket.id} rejected: Secret key unconfigured`);
       return next(new Error("Authentication error: Secret key unconfigured"));
