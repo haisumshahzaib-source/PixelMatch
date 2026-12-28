@@ -14,6 +14,14 @@ jobs:
   backend-quality:
     name: Backend Test Suite & API Gates
     runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      MONGODB_URI: mongodb://127.0.0.1:27017/pixelmatch_ci
+      MONGO_URI: mongodb://127.0.0.1:27017/pixelmatch_ci
+      JWT_SECRET: ci_test_secret_key_minimum_thirty_two_chars_long
+      JWT_ACCESS_SECRET: ci_test_access_secret_key_minimum_thirty_two_chars_long
+      JWT_REFRESH_SECRET: ci_test_refresh_secret_key_minimum_thirty_two_chars_long
+      PAYMENTS_MODE: mock
     services:
       mongodb:
         image: mongo:7-jammy
@@ -44,25 +52,9 @@ jobs:
         run: npm ci
 
       - name: Run Backend Test Suite (scripts/run-test-suite.js)
-        env:
-          NODE_ENV: test
-          MONGODB_URI: mongodb://localhost:27017/pixelmatch_ci
-          MONGO_URI: mongodb://localhost:27017/pixelmatch_ci
-          JWT_SECRET: ci_test_secret_key_minimum_thirty_two_chars_long
-          JWT_ACCESS_SECRET: ci_test_access_secret_key_minimum_thirty_two_chars_long
-          JWT_REFRESH_SECRET: ci_test_refresh_secret_key_minimum_thirty_two_chars_long
-          PAYMENTS_MODE: mock
         run: npm test
 
       - name: Verify Requirement Gates
-        env:
-          NODE_ENV: test
-          MONGODB_URI: mongodb://localhost:27017/pixelmatch_ci
-          MONGO_URI: mongodb://localhost:27017/pixelmatch_ci
-          JWT_SECRET: ci_test_secret_key_minimum_thirty_two_chars_long
-          JWT_ACCESS_SECRET: ci_test_access_secret_key_minimum_thirty_two_chars_long
-          JWT_REFRESH_SECRET: ci_test_refresh_secret_key_minimum_thirty_two_chars_long
-          PAYMENTS_MODE: mock
         run: node tests/verify_req1.js
 
   frontend-quality:

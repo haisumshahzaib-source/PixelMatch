@@ -1,10 +1,3 @@
-const dns = require('node:dns');
-dns.setDefaultResultOrder('ipv4first');
-try {
-  require('node:dns/promises').setServers(['8.8.8.8', '8.8.4.4']);
-} catch (e) {}
-
-require("dotenv").config();
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const Booking = require("../models/Booking");
@@ -14,41 +7,39 @@ const photographerController = require("../controllers/photographer.controller")
 
 const SlotHold = require("../models/SlotHold");
 
+const Notification = require("../models/Notification");
+
 async function runVerification() {
+  const { NODE_ENV, MONGODB_URI, MONGO_URI } = process.env;
+  const uri = MONGODB_URI || MONGO_URI;
+  if (NODE_ENV !== "test" || !/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/pixelmatch_(ci|test)$/.test(uri)
+      || (MONGO_URI && MONGO_URI !== uri)) {
+    throw new Error("Set NODE_ENV=test and use a matching local pixelmatch_ci or pixelmatch_test URI.");
+  }
+  await mongoose.connect(uri);
+  const client = new User({ role: "client", fullName: "Gate Client" });
+  const photographer = new User({ role: "photographer", fullName: "Gate Photographer", phone: "+923001234567" });
+  const ids = [client._id, photographer._id];
+  try {
+    for (const user of [client, photographer]) {
+      user.email = user._id + "@example.invalid";
+      await user.save();
+    }
+    await Promise.all([Booking.init(), SlotHold.init()]);
+    await verifyBookings(client, photographer);
+  } finally {
+    await Promise.all([
+      SlotHold.deleteMany({ photographer: photographer._id }),
+      AvailabilityCalendar.deleteMany({ photographer: photographer._id }),
+      Booking.deleteMany({ contractor: photographer._id }),
+      Notification.deleteMany({ recipient: { $in: ids } }),
+      User.deleteMany({ _id: { $in: ids } }),
+    ]);
+  }
+}
+
+async function verifyBookings(client, photographer) {
   console.log("=== STARTING REQ 1 EMPIRICAL VERIFICATION ===");
-  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || "mongodb://localhost:27017/pixelmatch";
-  await mongoose.connect(mongoUri);
-
-  const client = await User.findOne({ role: "client" });
-  const photographer = await User.findOne({ role: "photographer" });
-
-  if (!client || !photographer) {
-    console.error("Missing test users. Seed required.");
-    process.exit(1);
-  }
-
-  // The gate verifies booking transitions, not profile completeness. Make
-  // the selected photographer complete for this isolated run.
-  if (!photographer.phone) {
-    photographer.phone = "+923001234567";
-    await photographer.save();
-  }
-
-  // Clean test future dates for idempotent repeatable runs
-  const d20 = new Date(Date.now() + 86400000 * 20).toISOString().split("T")[0];
-  const d25 = new Date(Date.now() + 86400000 * 25).toISOString().split("T")[0];
-  const d30 = new Date(Date.now() + 86400000 * 30).toISOString().split("T")[0];
-  const testDates = [d20, d25, d30];
-
-  await SlotHold.deleteMany({ photographer: photographer._id, date: { $in: testDates } });
-  await AvailabilityCalendar.updateOne(
-    { photographer: photographer._id },
-    { $pull: { dates: { date: { $gte: new Date(d20 + "T00:00:00.000Z"), $lte: new Date(d30 + "T23:59:59.999Z") } } } }
-  );
-  await Booking.deleteMany({ contractor: photographer._id, eventDate: { $gte: new Date(d20 + "T00:00:00.000Z"), $lte: new Date(d30 + "T23:59:59.999Z") } });
-
-
-
   let passed = 0;
   let failed = 0;
 
@@ -284,10 +275,10 @@ async function runVerification() {
   }
 
   console.log(`\n=== VERIFICATION RESULTS: ${passed} PASSED, ${failed} FAILED ===`);
-  process.exit(failed > 0 ? 1 : 0);
+  if (failed || passed !== 10) process.exitCode = 1;
 }
 
-runVerification().catch(err => {
-  console.error("Verification error:", err);
-  process.exit(1);
+runVerification().finally(() => mongoose.disconnect()).catch(err => {
+  console.error("Verification error:", err.message);
+  process.exitCode = 1;
 });
