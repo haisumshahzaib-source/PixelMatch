@@ -16,6 +16,7 @@ const connectDatabase = async () => {
       }
       const connection = await mongoose.connect(mongoUri, {
         serverSelectionTimeoutMS: 30000,
+        ...(process.env.PIXELMATCH_PROFILE === "fyp-demo" ? { dbName: "pixelmatch_fyp_demo" } : {}),
         maxPoolSize: 50,
       });
       const isAtlas = connection.connection.host.includes("mongodb.net") || connection.connection.host.includes("atlas");

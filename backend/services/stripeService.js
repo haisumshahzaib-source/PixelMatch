@@ -16,8 +16,9 @@ function getPaymentsMode() {
     if (!new Set(["live", "test", "demo", "mock"]).has(mode)) {
         throw new Error("PAYMENTS_MODE must be one of live, test, demo, or mock.");
     }
-    // demo: Stripe-like card flow without a Stripe account (test cards only). Never in production.
-    if (mode === "demo" && process.env.NODE_ENV === "production") {
+    const fypDemo = process.env.PIXELMATCH_PROFILE === "fyp-demo";
+    if (fypDemo && mode !== "demo") throw new Error("FYP demo requires simulated payments.");
+    if (mode === "demo" && process.env.NODE_ENV === "production" && !fypDemo) {
         throw new Error("PAYMENTS_MODE=demo is not allowed in production; use live (or test with Stripe test keys).");
     }
     // DEC-14: Reject ONLY mock outside tests
@@ -28,6 +29,7 @@ function getPaymentsMode() {
 }
 
 function getStripe() {
+    if (process.env.PIXELMATCH_PROFILE === "fyp-demo") throw new Error("Stripe disabled for FYP demo.");
     const secretKey = process.env.STRIPE_SECRET_KEY;
     if (!secretKey) {
         throw new Error("STRIPE_SECRET_KEY is not configured in backend environment (.env).");
