@@ -10,7 +10,8 @@
 const nodemailer = require("nodemailer");
 
 /** True when SMTP credentials are present (SMTP_USER/SMTP_PASS, or the EMAIL_* fallbacks). */
-const isEmailConfigured = () =>
+const useBrevo = () => Boolean(process.env.BREVO_API_KEY?.trim() && process.env.BREVO_SENDER_EMAIL?.trim());
+const isEmailConfigured = () => useBrevo() ||
     Boolean(String(process.env.SMTP_USER || process.env.EMAIL_USER || "").trim()) &&
     Boolean(String(process.env.SMTP_PASS || process.env.EMAIL_PASS || "").trim());
 
@@ -95,6 +96,20 @@ const sendEmail = async ({ to, subject, html, text, from }) => {
     if (await isSeedAccountEmail(to)) {
         console.log(`[EmailService] Skipped delivery for seeded account: ${to}`);
         return { messageId: "skipped-seed-account", accepted: [], skipped: true };
+    }
+
+    if (useBrevo()) {
+        const recipients = (Array.isArray(to) ? to : [to]).map(email => ({email}));
+        const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            signal: AbortSignal.timeout(12000),
+            headers: {"api-key": process.env.BREVO_API_KEY.trim(), "Content-Type": "application/json", Accept: "application/json"},
+            body: JSON.stringify({sender: {name: "PixelMatch", email: process.env.BREVO_SENDER_EMAIL.trim()},
+                to: recipients, subject, htmlContent: html || undefined, textContent: text || undefined})
+        });
+        if (!response.ok) throw new Error("Email delivery failed (HTTP " + response.status + ")");
+        const result = await response.json();
+        return {messageId: result.messageId, accepted: recipients.map(r => r.email)};
     }
 
     // Fail fast with a clear reason instead of trying an unauthenticated SMTP session.

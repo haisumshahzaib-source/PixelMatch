@@ -95,7 +95,7 @@ exports.sendOTP = async (req, res) => {
             return res.status(500).json({
                 success: false,
                 message: "Failed to send verification email. Please verify your SMTP settings or try again.",
-                error: mailErr.message,
+
             });
         }
 
@@ -172,6 +172,9 @@ exports.signup = async (req, res) => {
             return res.status(400).json({ success: false, message: "User is already registered." });
         }
 
+        if (process.env.NODE_ENV === "production" && !String(otp || "").trim()) {
+            return res.status(400).json({ success: false, message: "Email verification code required." });
+        }
         // Verify OTP if provided
         if (otp) {
             const recentOTP = await OTP.findOne({

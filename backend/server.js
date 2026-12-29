@@ -214,6 +214,9 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
+  if (process.env.PIXELMATCH_PROFILE === "fyp-demo" && process.env.RUN_DEMO_CHECKS === "true") {
+    setTimeout(() => require("./services/demoChecks")(), 3000).unref();
+  }
   const PORT = process.env.PORT || 5000;
   httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`PixelMatch Server running on PORT: ${PORT} (0.0.0.0)`);
