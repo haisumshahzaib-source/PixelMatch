@@ -34,7 +34,7 @@ jobs:
           export KEY_PASSWORD="$KEYSTORE_PASSWORD"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           keytool -genkeypair -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -alias fyp -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=PixelMatch FYP Demo"
-          flutter build apk --release --dart-define=API_BASE_URL="$API_URL"
+          flutter build apk --release --build-name=1.0.0 --build-number=1 --dart-define=API_BASE_URL="$API_URL"
       - name: Check signature and embedded endpoint
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk PixelMatch-FYP.apk
