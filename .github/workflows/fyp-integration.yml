@@ -1,0 +1,61 @@
+name: PixelMatch FYP integration checks
+
+on:
+  push:
+    branches: [test/fyp-integration]
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-quality:
+    name: Backend Test Suite & API Gates
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      MONGODB_URI: mongodb://127.0.0.1:27017/pixelmatch_ci
+      MONGO_URI: mongodb://127.0.0.1:27017/pixelmatch_ci
+      JWT_SECRET: ci_test_secret_key_minimum_thirty_two_chars_long
+      JWT_ACCESS_SECRET: ci_test_access_secret_key_minimum_thirty_two_chars_long
+      JWT_REFRESH_SECRET: ci_test_refresh_secret_key_minimum_thirty_two_chars_long
+      PAYMENTS_MODE: mock
+    services:
+      mongodb:
+        image: mongo:7-jammy
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+      - name: OTP signup and login for both roles
+        run: node --test tests/signup_then_login.test.js
+      - name: Password reset and email handling
+        run: node --test tests/password_reset_email_fallback.test.js
+      - name: Booking checks
+        run: node --test tests/booking.test.js
+      - name: Hold, concurrent booking, rejection and cancellation
+        run: node --test tests/slot_hold_parallel.test.js
+      - name: API gates
+        run: node tests/verify_req1.js
