@@ -1,7 +1,7 @@
-name: PixelMatch FYP Android
+name: FYP Android Firebase build template
 on:
   push:
-    branches: [build/fyp-android]
+    branches: [build/fyp-firebase]
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,14 @@ jobs:
         with:
           cache-read-only: false
       - run: flutter pub get
+      - name: Generate template resources for local Firebase configuration
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          info = dict(project_number="123123123123", project_id="placeholder-1234", storage_bucket="placeholder-1234.firebasestorage.app")
+          client = dict(client_info=dict(mobilesdk_app_id="1:123123123123:android:"+"a"*22,android_client_info=dict(package_name="com.pixelmatch.pixelmatch_mobile.fyp")),api_key=[dict(current_key="T"*39)],oauth_client=[])
+          pathlib.Path("android/app/google-services.json").write_text(json.dumps(dict(project_info=info,client=[client],configuration_version="1")))
+          PY
       - name: Build isolated demo with a disposable signing key
         run: |
           set -o pipefail
@@ -39,17 +47,17 @@ jobs:
           export KEY_PASSWORD="$KEYSTORE_PASSWORD"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           keytool -genkeypair -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -alias fyp -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=PixelMatch FYP Demo"
-          flutter build apk --release --verbose --build-name=1.0.0 --build-number=1 --dart-define=API_BASE_URL="$API_URL" 2>&1 | tee "$RUNNER_TEMP/build.txt" | tail -n 160
+          flutter build apk --release --verbose --build-name=1.0.1 --build-number=2 --dart-define=API_BASE_URL="$API_URL" 2>&1 | tee "$RUNNER_TEMP/build.txt" | tail -n 160
           test -f build/app/outputs/flutter-apk/app-release.apk
       - name: Check signature and embedded endpoint
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk PixelMatch-FYP.apk
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --verbose PixelMatch-FYP.apk
           unzip -p PixelMatch-FYP.apk lib/arm64-v8a/libapp.so | grep -aF "$API_URL" >/dev/null
-          sha256sum PixelMatch-FYP.apk
+          mv PixelMatch-FYP.apk template.bin
       - uses: actions/upload-artifact@v4
         with:
-          name: PixelMatch-FYP
-          path: mobile/PixelMatch-FYP.apk
+          name: FYP-template-for-local-signing
+          path: mobile/template.bin
           compression-level: 0
           if-no-files-found: error
