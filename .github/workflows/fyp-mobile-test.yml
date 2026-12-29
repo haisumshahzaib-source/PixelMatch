@@ -1,0 +1,71 @@
+name: Android login and booking
+on:
+  push:
+    branches: [test/fyp-mobile]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      NODE_ENV: test
+      MONGODB_URI: mongodb://127.0.0.1:27017/pixelmatch_test
+      PAYMENTS_MODE: mock
+      AI_SERVICE_ENABLED: 'false'
+      PORT: '5000'
+      FYP_ANDROID_DEMO: 'true'
+      ALLOW_DEBUG_SIGNING: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.10'
+          channel: stable
+          cache: true
+      - name: Start disposable accounts and API
+        working-directory: backend
+        run: |
+          npm ci --include=dev
+          export JWT_ACCESS_SECRET=$(openssl rand -hex 32) JWT_REFRESH_SECRET=$(openssl rand -hex 32)
+          export JWT_SECRET="$JWT_ACCESS_SECRET"
+          node <<'JS'
+          const mongoose = require('mongoose'), User = require('./models/User');
+          (async()=>{
+            await mongoose.connect(process.env.MONGODB_URI);
+            for (const role of ['client','photographer']) {
+              await User.create({fullName:'Demo '+role,role,email:role+'@example.com',phone:role==='client'?'+923001111111':'+923002222222',password:'Only-test-938!',isEmailVerified:true,isActive:true,...(role==='photographer'?{_id:'77acbeff134db296744da001'}:{})});
+            }
+            await mongoose.disconnect();
+          })().catch(e=>{console.error(e.message);process.exit(1)});
+          JS
+          node server.js > "$RUNNER_TEMP/server.log" 2>&1 &
+          curl --retry 15 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:5000/health
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: cd mobile && flutter pub get && flutter build apk --debug --dart-define=API_BASE_URL=http://127.0.0.1:5000/api/v1
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb reverse tcp:5000 tcp:5000
+            cd mobile && flutter test integration_test/fyp_test.dart --dart-define=API_BASE_URL=http://127.0.0.1:5000/api/v1 -d emulator-5554 -r expanded
