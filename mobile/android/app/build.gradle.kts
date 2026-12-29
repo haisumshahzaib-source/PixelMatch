@@ -70,6 +70,10 @@ android {
 
     buildTypes {
         release {
+            if (fypDemo) {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             } else if (allowDebugSigning || !isReleaseTaskRequested) {

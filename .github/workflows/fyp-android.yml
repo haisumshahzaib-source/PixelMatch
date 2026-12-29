@@ -33,12 +33,14 @@ jobs:
       - run: flutter pub get
       - name: Build isolated demo with a disposable signing key
         run: |
+          set -o pipefail
           export KEYSTORE_FILE="$RUNNER_TEMP/fyp.jks" KEY_ALIAS=fyp
           export KEYSTORE_PASSWORD="$(openssl rand -hex 32)"
           export KEY_PASSWORD="$KEYSTORE_PASSWORD"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           keytool -genkeypair -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -alias fyp -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=PixelMatch FYP Demo"
-          flutter build apk --release --build-name=1.0.0 --build-number=1 --dart-define=API_BASE_URL="$API_URL"
+          flutter build apk --release --verbose --build-name=1.0.0 --build-number=1 --dart-define=API_BASE_URL="$API_URL" 2>&1 | tee "$RUNNER_TEMP/build.txt" | tail -n 160
+          test -f build/app/outputs/flutter-apk/app-release.apk
       - name: Check signature and embedded endpoint
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk PixelMatch-FYP.apk
