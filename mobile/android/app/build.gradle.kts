@@ -34,7 +34,7 @@ val isReleaseTaskRequested = gradle.startParameter.taskNames.any { it.contains("
 android {
     namespace = "com.pixelmatch.pixelmatch_mobile"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -51,7 +51,7 @@ android {
         if (fypDemo) applicationIdSuffix = ".fyp"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(23, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

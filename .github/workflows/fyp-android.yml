@@ -25,7 +25,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.38.10'
           cache: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - run: flutter pub get
       - name: Build isolated demo with a disposable signing key
         run: |
