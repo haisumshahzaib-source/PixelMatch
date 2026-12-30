@@ -1,0 +1,29 @@
+name: Publish verified PixelMatch FYP APK
+on:
+  push:
+    branches: [publish/fyp-v1.0.1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: FYP-template-for-local-signing
+          run-id: 52587858604
+          github-token: ${{ github.token }}
+      - name: Verify exact signed APK and Android signature
+        run: |
+          /usr/bin/python3 finalize.py
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify PixelMatch-FYP-Firebase.apk
+          sha256sum PixelMatch-FYP-Firebase.apk > SHA256SUMS.txt
+      - name: Publish the APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create fyp-v1.0.1 PixelMatch-FYP-Firebase.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target f3796a6317c300832595944acea2fa5aef0d97f5 --title "PixelMatch FYP 1.0.1 for Android" --notes "Download PixelMatch-FYP-Firebase.apk for Android 7 or later. See the [evaluation guide](https://github.com/haisumshahzaib-source/PixelMatch/blob/fyp-v1.0.1/docs/FYP-Evaluation.md) for installation, demo limitations, and test results."
