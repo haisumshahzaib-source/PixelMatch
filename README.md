@@ -1,5 +1,12 @@
 # PixelMatch
 
+## External FYP evaluation
+
+[Download the signed Android APK (v1.0.1)](https://github.com/haisumshahzaib-source/PixelMatch/releases/download/fyp-v1.0.1/PixelMatch-FYP-Firebase.apk) · [Matching source code](https://github.com/haisumshahzaib-source/PixelMatch/tree/fyp-v1.0.1) · [Installation and evaluation guide](https://github.com/haisumshahzaib-source/PixelMatch/blob/fyp-v1.0.1/docs/FYP-Evaluation.md)
+
+The Android demo connects to the hosted API and uses simulated payments. See the guide for setup, test results, and the status of email verification and push notifications.
+
+
 PixelMatch is a photography marketplace. Clients find and book verified photographers; a lead photographer (contractor) can invite other photographers (freelancers) onto a big shoot. Discovery, booking, rescheduling, real-time chat, payments with escrow, photo delivery, reviews and disputes all live in one system.
 
 It is a monorepo with four parts:
