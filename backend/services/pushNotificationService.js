@@ -4,7 +4,8 @@
 // Gracefully handles missing service account credentials in dev.
 // ============================================================
 
-const admin = require("firebase-admin");
+const { initializeApp, cert, applicationDefault } = require("firebase-admin/app");
+const { getMessaging } = require("firebase-admin/messaging");
 const User = require("../models/User");
 const fs = require("fs");
 const path = require("path");
@@ -21,16 +22,16 @@ function initFirebase() {
 
         if (serviceAccountJson) {
             const parsed = JSON.parse(serviceAccountJson);
-            credential = admin.credential.cert(parsed);
+            credential = cert(parsed);
         } else if (serviceAccountPath && fs.existsSync(path.resolve(serviceAccountPath))) {
             const resolved = path.resolve(serviceAccountPath);
-            credential = admin.credential.cert(require(resolved));
+            credential = cert(require(resolved));
         } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS && fs.existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)) {
-            credential = admin.credential.applicationDefault();
+            credential = applicationDefault();
         }
 
         if (credential) {
-            admin.initializeApp({ credential });
+            initializeApp({ credential });
             isInitialized = true;
             console.log("✓ [Firebase Admin] Initialized successfully for Push Notifications.");
             return true;
@@ -100,7 +101,7 @@ async function sendPush(userId, title, body, data = {}) {
             },
         };
 
-        const response = await admin.messaging().sendEachForMulticast(message);
+        const response = await getMessaging().sendEachForMulticast(message);
         console.log(`[Push Notification] Multicast to ${user.email}: ${response.successCount} succeeded, ${response.failureCount} failed.`);
 
         // Clean up invalid or expired tokens automatically
