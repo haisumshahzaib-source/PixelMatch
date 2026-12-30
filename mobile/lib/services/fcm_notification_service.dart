@@ -73,6 +73,7 @@ class FCMNotificationService {
       }
       if (_currentToken != null) {
         await prefs.setString(_fcmTokenPrefKey, _currentToken!);
+        unawaited(syncTokenToBackend());
       }
     } catch (error) {
       _firebaseReady = false;
@@ -91,6 +92,7 @@ class FCMNotificationService {
   /// Sync device token to backend for the currently authenticated user.
   Future<void> syncTokenToBackend() async {
     if (_currentToken == null) await initialize();
+    if (_currentToken == null || _currentToken!.isEmpty) return;
     try {
       final token = await ApiClient.getToken();
       if (token == null) return; // User not logged in yet
@@ -100,9 +102,9 @@ class FCMNotificationService {
       });
 
       if (res.statusCode == 200) {
-        debugPrint('[FCM] Successfully synced FCM device token to backend: $_currentToken');
+        debugPrint('[FCM] Device registered');
       } else {
-        debugPrint('[FCM] Failed to sync FCM token (${res.statusCode}): ${res.body}');
+        debugPrint('[FCM] Device registration failed (${res.statusCode})');
       }
     } catch (e) {
       debugPrint('[FCM] syncTokenToBackend notice: $e');

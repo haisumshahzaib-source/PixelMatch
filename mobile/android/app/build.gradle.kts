@@ -27,13 +27,14 @@ val allowDebugSigning = providers.gradleProperty("ALLOW_DEBUG_SIGNING")
     .get()
     .toBoolean()
 val hasReleaseSigning = listOf(keystorePath, keystorePassword, keyAliasValue, keyPasswordValue).all { it.isNotBlank() }
+val fypDemo = System.getenv("FYP_ANDROID_DEMO") == "true"
 val hasFirebaseAndroidConfig = file("google-services.json").exists()
 val isReleaseTaskRequested = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
 
 android {
     namespace = "com.pixelmatch.pixelmatch_mobile"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -47,9 +48,10 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.pixelmatch.pixelmatch_mobile"
+        if (fypDemo) applicationIdSuffix = ".fyp"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(23, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -68,6 +70,10 @@ android {
 
     buildTypes {
         release {
+            if (fypDemo) {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             } else if (allowDebugSigning || !isReleaseTaskRequested) {
@@ -79,7 +85,7 @@ android {
                         "Use -PALLOW_DEBUG_SIGNING=true only for local smoke tests."
                 )
             }
-            if (!hasFirebaseAndroidConfig && !allowDebugSigning && isReleaseTaskRequested) {
+            if (!hasFirebaseAndroidConfig && !fypDemo && !allowDebugSigning && isReleaseTaskRequested) {
                 throw GradleException("google-services.json is required for a production Firebase release build.")
             }
         }

@@ -1,5 +1,7 @@
 # PixelMatch
 
+[Android APK and evaluation instructions](docs/FYP-Evaluation.md)
+
 PixelMatch is a photography marketplace. Clients find and book verified photographers; a lead photographer (contractor) can invite other photographers (freelancers) onto a big shoot. Discovery, booking, rescheduling, real-time chat, payments with escrow, photo delivery, reviews and disputes all live in one system.
 
 It is a monorepo with four parts:
